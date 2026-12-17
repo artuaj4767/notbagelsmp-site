@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NotBagelSMP | Minecraft Survival Server</title>
+<meta name="description" content="Join NotBagelSMP, a free Minecraft survival server for Java and Bedrock. Connect at play.notbagelsmp.host2go.net">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #14201f;
+    --night-2: #1c2d2b;
+    --moss: #5fae3b;
+    --moss-dark: #3f7d27;
+    --dirt: #7a5434;
+    --crust: #e0a43a;
+    --sesame: #f3dfae;
+    --text: #e8efe6;
+    --muted: #9db3a8;
+    --line: #2f4743;
+    --radius: 4px;
+    --px: 'Pixelify Sans', 'Courier New', monospace;
+    --body: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--body);
+    background: var(--night);
+    color: var(--text);
+    line-height: 1.65;
+    font-size: 17px;
+  }
+  a { color: var(--crust); }
+  a:focus-visible, button:focus-visible {
+    outline: 3px solid var(--sesame);
+    outline-offset: 3px;
+  }
+  .wrap { width: min(1040px, 92%); margin: 0 auto; }
+
+  /* NAV */
+  header.top {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(20, 32, 31, .94);
+    border-bottom: 3px solid var(--line);
+    backdrop-filter: blur(6px);
+  }
+  header.top .wrap {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 0; gap: 16px;
+  }
+  .logo {
+    font-family: var(--px); font-weight: 700; font-size: 1.35rem;
+    color: var(--sesame); text-decoration: none; letter-spacing: .5px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .logo i {
+    width: 22px; height: 22px; display: inline-block;
+    background:
+      linear-gradient(var(--moss) 0 36%, var(--dirt) 36% 100%);
+    box-shadow: inset -3px -3px 0 rgba(0,0,0,.25), inset 3px 3px 0 rgba(255,255,255,.18);
+  }
+  nav ul { list-style: none; display: flex; gap: 22px; flex-wrap: wrap; }
+  nav a {
+    color: var(--muted); text-decoration: none; font-weight: 600; font-size: .95rem;
+    padding: 4px 0; border-bottom: 2px solid transparent;
+  }
+  nav a:hover { color: var(--text); border-bottom-color: var(--crust); }
+
+  /* HERO */
+  .hero {
+    position: relative; overflow: hidden;
+    padding: 84px 0 140px;
+    background:
+      radial-gradient(1200px 400px at 75% -10%, #2c4a45 0%, transparent 60%),
+      linear-gradient(var(--night) 0%, #172725 100%);
+  }
+  .hero .wrap { position: relative; z-index: 2; }
+  .hero h1 {
+    font-family: var(--px); font-weight: 700;
+    font-size: clamp(2.6rem, 8vw, 5.4rem);
+    line-height: 1.02; color: var(--sesame);
+    text-shadow: 4px 4px 0 var(--dirt), 8px 8px 0 rgba(0,0,0,.35);
+    margin-bottom: 18px;
+  }
+  .hero p.lead {
+    max-width: 52ch; color: var(--muted); font-size: 1.15rem; margin-bottom: 34px;
+  }
+  .ip-box {
+    display: inline-flex; align-items: stretch; flex-wrap: wrap;
+    background: #0e1716; border: 3px solid var(--line);
+    box-shadow: 6px 6px 0 rgba(0,0,0,.4);
+    max-width: 100%;
+  }
+  .ip-box code {
+    font-family: var(--px); font-size: clamp(1rem, 3.4vw, 1.5rem);
+    padding: 14px 20px; color: var(--moss);
+    word-break: break-all; user-select: all;
+  }
+  .btn {
+    font-family: var(--px); font-weight: 700; font-size: 1.05rem;
+    border: 0; cursor: pointer; padding: 14px 22px;
+    background: var(--moss); color: #0e1b0b;
+    border-left: 3px solid var(--line);
+    box-shadow: inset -4px -4px 0 var(--moss-dark), inset 4px 4px 0 rgba(255,255,255,.3);
+    transition: transform .08s;
+  }
+  .btn:hover { background: #72c24a; }
+  .btn:active { transform: translateY(2px); }
+  .btn.copied { background: var(--crust); }
+  .hero small { display: block; margin-top: 14px; color: var(--muted); font-size: .9rem; }
+
+  /* status pill */
+  .status {
+    display: inline-flex; align-items: center; gap: 10px;
+    margin-top: 26px; padding: 8px 14px;
+    background: var(--night-2); border: 2px solid var(--line);
+    font-weight: 700; font-size: .95rem;
+  }
+  .dot { width: 11px; height: 11px; background: #777; display: inline-block; }
+  .status.online .dot { background: var(--moss); box-shadow: 0 0 10px var(--moss); }
+  .status.offline .dot { background: #c0443a; }
+
+  /* terrain along the bottom of hero */
+  .terrain {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 90px; z-index: 1;
+    background:
+      linear-gradient(var(--moss) 0 22px, var(--dirt) 22px 100%);
+    background-size: 100% 100%;
+    border-top: 4px solid var(--moss-dark);
+  }
+  .terrain::before {
+    content: ""; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(90deg, rgba(0,0,0,.14) 2px, transparent 2px),
+      linear-gradient(rgba(0,0,0,.14) 2px, transparent 2px);
+    background-size: 36px 36px;
+  }
+  .terrain::after {
+    content: ""; position: absolute; left: 0; right: 0; top: -34px; height: 34px;
+    background:
+      linear-gradient(90deg,
+        transparent 0 6%, var(--moss) 6% 9%, transparent 9% 31%, var(--moss) 31% 36%,
+        transparent 36% 58%, var(--moss) 58% 60%, transparent 60% 83%, var(--moss) 83% 88%, transparent 88%);
+    clip-path: polygon(0 100%, 0 40%, 100% 40%, 100% 100%);
+    opacity: .0;
+  }
+
+  /* SECTIONS */
+  section { padding: 76px 0; }
+  section:nth-of-type(even) { background: var(--night-2); border-block: 3px solid var(--line); }
+  h2 {
+    font-family: var(--px); font-weight: 700; font-size: clamp(1.8rem, 4.5vw, 2.6rem);
+    color: var(--sesame); margin-bottom: 10px;
+  }
+  .sub { color: var(--muted); max-width: 56ch; margin-bottom: 38px; }
+
+  /* about */
+  .about-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 44px; align-items: start; }
+  .about-grid p + p { margin-top: 16px; }
+  .fact-list { list-style: none; border: 3px solid var(--line); background: #0e1716; }
+  .fact-list li {
+    display: flex; justify-content: space-between; gap: 16px;
+    padding: 14px 18px; border-bottom: 2px solid var(--line);
+  }
+  .fact-list li:last-child { border-bottom: 0; }
+  .fact-list span:first-child { color: var(--muted); }
+  .fact-list span:last-child { font-weight: 800; text-align: right; }
+
+  /* features */
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 22px; }
+  .feature {
+    background: var(--night); border: 3px solid var(--line); padding: 24px;
+    position: relative;
+  }
+  .feature:nth-child(1) { border-top-color: var(--moss); }
+  .feature:nth-child(2) { border-top-color: var(--crust); }
+  .feature:nth-child(3) { border-top-color: #5aa6c9; }
+  .feature:nth-child(4) { border-top-color: #c9695a; }
+  .feature h3 { font-family: var(--px); font-size: 1.35rem; margin-bottom: 8px; color: var(--text); }
+  .feature p { color: var(--muted); font-size: .98rem; }
+
+  /* how to join */
+  .steps { list-style: none; counter-reset: s; display: grid; gap: 18px; max-width: 720px; }
+  .steps li {
+    counter-increment: s; position: relative;
+    padding: 18px 20px 18px 74px; background: #0e1716; border: 3px solid var(--line);
+  }
+  .steps li::before {
+    content: counter(s);
+    position: absolute; left: 0; top: 0; bottom: 0; width: 54px;
+    display: grid; place-items: center;
+    font-family: var(--px); font-size: 1.6rem; font-weight: 700;
+    background: var(--dirt); color: var(--sesame);
+    border-right: 3px solid var(--line);
+  }
+  .join-sub { font-family: var(--px); font-size: 1.4rem; color: var(--crust); margin: 30px 0 14px; }
+  .join-sub:first-of-type { margin-top: 0; }
+  .steps b { color: var(--sesame); }
+  .steps code { color: var(--moss); font-family: var(--px); word-break: break-all; }
+
+  /* rules */
+  .rules { columns: 2; column-gap: 40px; list-style: none; }
+  .rules li {
+    break-inside: avoid; padding: 14px 0 14px 34px; position: relative;
+    border-bottom: 2px dashed var(--line);
+  }
+  .rules li::before {
+    content: ""; position: absolute; left: 4px; top: 21px;
+    width: 14px; height: 14px; background: var(--crust);
+    box-shadow: inset -3px -3px 0 rgba(0,0,0,.25);
+  }
+
+  /* faq */
+  details {
+    background: var(--night); border: 3px solid var(--line);
+    margin-bottom: 14px; max-width: 760px;
+  }
+  summary {
+    cursor: pointer; padding: 16px 20px; font-weight: 800; list-style: none;
+    display: flex; justify-content: space-between; gap: 12px;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-family: var(--px); font-size: 1.4rem; color: var(--crust); }
+  details[open] summary::after { content: "\2212"; }
+  details[open] summary { border-bottom: 2px solid var(--line); }
+  details p { padding: 16px 20px; color: var(--muted); }
+
+  /* footer */
+  footer {
+    padding: 44px 0 56px; text-align: center; color: var(--muted);
+    border-top: 3px solid var(--line); font-size: .93rem;
+  }
+  footer .f-ip { font-family: var(--px); color: var(--moss); font-size: 1.15rem; margin-bottom: 8px; }
+  footer p + p { margin-top: 6px; }
+
+  .toast {
+    position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 120px);
+    background: var(--crust); color: #231703; font-weight: 800;
+    padding: 12px 22px; border: 3px solid #231703;
+    transition: transform .25s ease; z-index: 50;
+  }
+  .toast.show { transform: translate(-50%, 0); }
+
+  @media (max-width: 760px) {
+    .about-grid { grid-template-columns: 1fr; gap: 28px; }
+    .rules { columns: 1; }
+    nav ul { gap: 14px; }
+    .hero { padding: 56px 0 120px; }
+    section { padding: 56px 0; }
+    .ip-box { width: 100%; }
+    .btn { width: 100%; border-left: 0; border-top: 3px solid var(--line); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .btn, .toast { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#top"><i aria-hidden="true"></i>NotBagelSMP</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#about">About</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#join">How to join</a></li>
+        <li><a href="#rules">Rules</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <h1>NotBagelSMP</h1>
+      <p class="lead">A free survival server where you can build, explore and play with other people. Jump in with the address below.</p>
+
+      <div class="ip-box">
+        <code id="ip">play.notbagelsmp.host2go.net</code>
+        <button class="btn" id="copyBtn" type="button">Copy IP</button>
+      </div>
+      <small>Works on Java and Bedrock. Bedrock port: 19132.</small>
+
+      <div class="status" id="status" role="status" aria-live="polite">
+        <span class="dot"></span><span id="statusText">Checking server status...</span>
+      </div>
+    </div>
+    <div class="terrain" aria-hidden="true"></div>
+  </div>
+
+  <section id="about">
+    <div class="wrap about-grid">
+      <div>
+        <h2>About the server</h2>
+        <p>NotBagelSMP is a community survival world. Start with nothing, gather resources, build a base and team up with whoever you like.</p>
+        <p>The server is free and open to everyone, whether you play on Java or Bedrock (PC, console or mobile). We want it to feel friendly, so we keep the rules short and the staff easy to reach.</p>
+      </div>
+      <ul class="fact-list">
+        <li><span>Address</span><span>play.notbagelsmp.host2go.net</span></li>
+        <li><span>Game mode</span><span>Survival SMP</span></li>
+        <li><span>Cost</span><span>Free</span></li>
+        <li><span>Edition</span><span>Java and Bedrock</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>What you can do here</h2>
+      <p class="sub">Plain survival at its core, with a community around it.</p>
+      <div class="features">
+        <article class="feature">
+          <h3>Survive</h3>
+          <p>Mine, farm, fight and build your way from a wooden pickaxe to a full base.</p>
+        </article>
+        <article class="feature">
+          <h3>Build together</h3>
+          <p>Team up on big projects, trade with neighbors or start your own town.</p>
+        </article>
+        <article class="feature">
+          <h3>Explore</h3>
+          <p>Find villages, caves and structures, then head to the Nether and the End.</p>
+        </article>
+        <article class="feature">
+          <h3>Meet people</h3>
+          <p>New players are welcome. Ask for help in chat and someone usually answers.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="join">
+    <div class="wrap">
+      <h2>How to join</h2>
+      <p class="sub">It takes about a minute. Pick your edition.</p>
+      <h3 class="join-sub">Java Edition</h3>
+      <ol class="steps">
+        <li><b>Open Minecraft Java Edition</b> and click <b>Multiplayer</b>.</li>
+        <li>Click <b>Add Server</b> and give it any name you like.</li>
+        <li>Paste the address <code>play.notbagelsmp.host2go.net</code> into the Server Address box.</li>
+        <li>Click <b>Done</b>, select the server and press <b>Join Server</b>.</li>
+      </ol>
+      <h3 class="join-sub">Bedrock Edition</h3>
+      <ol class="steps">
+        <li>Open Minecraft and go to <b>Play</b>, then the <b>Servers</b> tab.</li>
+        <li>Scroll down and click <b>Add Server</b>.</li>
+        <li>Enter any server name, set the address to <code>play.notbagelsmp.host2go.net</code> and the port to <code>19132</code>.</li>
+        <li>Click <b>Save</b>, select the server and join.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="rules">
+    <div class="wrap">
+      <h2>Server rules</h2>
+      <p class="sub">Follow these and you will have no problems.</p>
+      <ul class="rules">
+        <li>Be respectful to every player. No harassment, hate or spam.</li>
+        <li>No griefing. Do not break or steal from other people's builds.</li>
+        <li>No cheating, x-ray or exploiting bugs. Report bugs to staff.</li>
+        <li>No advertising other servers.</li>
+        <li>Keep chat readable and avoid sharing personal information.</li>
+        <li>Listen to staff. Their decisions are final.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <h2>Questions</h2>
+      <p class="sub">Quick answers before you join.</p>
+      <details>
+        <summary>Is the server really free?</summary>
+        <p>Yes. Anyone can join at no cost.</p>
+      </details>
+      <details>
+        <summary>Which Minecraft version do I need?</summary>
+        <p>Use the latest version of Java or Bedrock. If you cannot connect, check with the staff which version is currently supported.</p>
+      </details>
+      <details>
+        <summary>I can't connect. What should I do?</summary>
+        <p>Check that the address is typed exactly as shown, with no spaces, and that Bedrock players use port 19132. If the status badge at the top says offline, wait a few minutes and try again.</p>
+      </details>
+      <details>
+        <summary>Can I play on Bedrock, console or mobile?</summary>
+        <p>Yes. Bedrock players can join from Windows, consoles and mobile. Use the same address with port 19132. Consoles may need a server-list workaround, so ask the staff if you get stuck.</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="f-ip">play.notbagelsmp.host2go.net</div>
+    <p>NotBagelSMP is not affiliated with Mojang or Microsoft.</p>
+    <p>Minecraft is a trademark of Mojang Studios.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status">IP copied. See you in game!</div>
+
+<script>
+(function () {
+  var IP = 'play.notbagelsmp.host2go.net';
+  var btn = document.getElementById('copyBtn');
+  var toast = document.getElementById('toast');
+  var timer;
+
+  function flash() {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    toast.classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      btn.textContent = 'Copy IP';
+      btn.classList.remove('copied');
+      toast.classList.remove('show');
+    }, 2200);
+  }
+
+  function fallbackCopy() {
+    var t = document.createElement('textarea');
+    t.value = IP;
+    t.style.position = 'fixed';
+    t.style.opacity = '0';
+    document.body.appendChild(t);
+    t.select();
+    try { document.execCommand('copy'); flash(); } catch (e) {}
+    document.body.removeChild(t);
+  }
+
+  btn.addEventListener('click', function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(IP).then(flash, fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  });
+
+  // Live status: tries two public status APIs, checks Java and Bedrock
+  var box = document.getElementById('status');
+  var text = document.getElementById('statusText');
+  var BEDROCK_PORT = 19132;
+
+  function getJSON(url) {
+    var ctrl = new AbortController();
+    var t = setTimeout(function () { ctrl.abort(); }, 9000);
+    return fetch(url, { signal: ctrl.signal, cache: 'no-store' })
+      .then(function (r) {
+        clearTimeout(t);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      });
+  }
+
+  // each returns {online:boolean, players:number|null} or throws if the API itself failed
+  function javaA() {
+    return getJSON('https://api.mcstatus.io/v2/status/java/' + IP).then(function (d) {
+      if (typeof d.online !== 'boolean') throw new Error('bad response');
+      return { online: d.online, players: d.players ? d.players.online : null };
+    });
+  }
+  function javaB() {
+    return getJSON('https://api.mcsrvstat.us/3/' + IP).then(function (d) {
+      if (typeof d.online !== 'boolean') throw new Error('bad response');
+      return { online: d.online, players: d.players ? d.players.online : null };
+    });
+  }
+  function bedrockA() {
+    return getJSON('https://api.mcstatus.io/v2/status/bedrock/' + IP + ':' + BEDROCK_PORT).then(function (d) {
+      if (typeof d.online !== 'boolean') throw new Error('bad response');
+      return { online: d.online, players: d.players ? d.players.online : null };
+    });
+  }
+  function bedrockB() {
+    return getJSON('https://api.mcsrvstat.us/bedrock/3/' + IP + ':' + BEDROCK_PORT).then(function (d) {
+      if (typeof d.online !== 'boolean') throw new Error('bad response');
+      return { online: d.online, players: d.players ? d.players.online : null };
+    });
+  }
+  function first(a, b) {
+    return a().catch(function () { return b(); });
+  }
+  function settle(p) {
+    return p.then(function (v) { return v; }, function () { return null; });
+  }
+  function label(name, r) {
+    if (!r) return null;
+    if (!r.online) return name + ' offline';
+    var n = (typeof r.players === 'number') ? ' (' + r.players + ' playing)' : '';
+    return name + ' online' + n;
+  }
+
+  function refresh() {
+    Promise.all([settle(first(javaA, javaB)), settle(first(bedrockA, bedrockB))]).then(function (res) {
+      var j = res[0], b = res[1];
+      box.classList.remove('online', 'offline');
+      if (!j && !b) {
+        text.textContent = 'Status unavailable. Try joining anyway.';
+        return;
+      }
+      var parts = [label('Java', j), label('Bedrock', b)].filter(Boolean);
+      var anyOnline = (j && j.online) || (b && b.online);
+      box.classList.add(anyOnline ? 'online' : 'offline');
+      text.textContent = parts.join(' | ');
+    });
+  }
+
+  refresh();
+  setInterval(refresh, 60000);
+})();
+</script>
+</body>
+</html>
